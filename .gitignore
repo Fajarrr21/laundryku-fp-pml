@@ -1,0 +1,11 @@
+# data rahasia, jangan pernah di-commit
+api/.env
+api/serviceAccountKey.json
+app/android/key.properties
+*.jks
+*.keystore
+
+# folder hasil install dan upload
+api/node_modules/
+api/uploads/*
+!api/uploads/.gitkeep
