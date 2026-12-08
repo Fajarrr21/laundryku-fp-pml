@@ -12,14 +12,16 @@ if (siap) {
 }
 
 // Pakai: auth() cukup login, auth("owner") atau auth("karyawan", "owner") untuk batasi role.
-// Hasil: req.uid (UID Firebase) dan req.user (baris tabel users, null kalau belum daftar).
+// Hasil: req.uid dan req.email (dari Firebase) serta req.user (baris tabel users, null kalau belum daftar).
 export default function auth(...roles) {
   return async (req, res, next) => {
     if (!siap) return res.status(500).json({ error: "Firebase belum diatur di server" });
     const token = (req.headers.authorization || "").replace("Bearer ", "");
     if (!token) return res.status(401).json({ error: "Token tidak ada" });
     try {
-      req.uid = (await getAuth().verifyIdToken(token)).uid;
+      const data = await getAuth().verifyIdToken(token);
+      req.uid = data.uid;
+      req.email = data.email;
     } catch {
       return res.status(401).json({ error: "Token tidak valid" });
     }
