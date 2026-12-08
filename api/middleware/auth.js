@@ -1,13 +1,12 @@
-import admin from "firebase-admin";
+import { initializeApp, cert } from "firebase-admin/app";
+import { getAuth } from "firebase-admin/auth";
 import { existsSync, readFileSync } from "fs";
 import db from "../db.js";
 
 // Server tetap bisa jalan tanpa file kunci, tapi endpoint yang pakai auth() akan menolak.
 const siap = existsSync(process.env.FIREBASE_KEY || "");
 if (siap) {
-  admin.initializeApp({
-    credential: admin.credential.cert(JSON.parse(readFileSync(process.env.FIREBASE_KEY, "utf8"))),
-  });
+  initializeApp({ credential: cert(JSON.parse(readFileSync(process.env.FIREBASE_KEY, "utf8"))) });
 } else {
   console.warn("serviceAccountKey.json belum ada, endpoint yang butuh login belum bisa dipakai");
 }
@@ -20,7 +19,7 @@ export default function auth(...roles) {
     const token = (req.headers.authorization || "").replace("Bearer ", "");
     if (!token) return res.status(401).json({ error: "Token tidak ada" });
     try {
-      req.uid = (await admin.auth().verifyIdToken(token)).uid;
+      req.uid = (await getAuth().verifyIdToken(token)).uid;
     } catch {
       return res.status(401).json({ error: "Token tidak valid" });
     }
