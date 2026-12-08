@@ -1,6 +1,12 @@
+import 'package:firebase_core/firebase_core.dart';
 import 'package:flutter/material.dart';
 
-void main() {
+import 'core/auth_gate.dart';
+import 'core/tema.dart';
+
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await Firebase.initializeApp(); // membaca android/app/google-services.json
   runApp(const LaundryKuApp());
 }
 
@@ -12,8 +18,8 @@ class LaundryKuApp extends StatelessWidget {
     return MaterialApp(
       title: 'LaundryKu',
       debugShowCheckedModeBanner: false,
-      theme: ThemeData(colorSchemeSeed: const Color(0xFF1E88E5), useMaterial3: true),
-      home: const Scaffold(body: Center(child: Text('LaundryKu'))),
+      theme: Tema.dari(Tema.pelanggan),
+      home: const AuthGate(),
     );
   }
 }
